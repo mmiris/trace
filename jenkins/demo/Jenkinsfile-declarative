@@ -1,0 +1,68 @@
+pipeline {
+    agent any
+    
+    environment {
+        APP_NAME = "myapp"
+        VERSION = "1.0.${BUILD_NUMBER}"
+    }
+    
+    stages {
+        stage('Prepare') {
+            steps {
+                echo "开始构建 ${APP_NAME} 版本 ${VERSION}"
+                echo "工作目录: ${WORKSPACE}"
+                // 清理工作空间（可选）
+                deleteDir()
+            }
+        }
+        
+        stage('Checkout') {
+            steps {
+                echo "检出代码..."
+                checkout scm
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                echo "构建中..."
+                sh '''
+                    echo "执行构建命令..."
+                    # 这里添加你的构建命令
+                '''
+            }
+        }
+        
+        stage('Test') {
+            steps {
+                echo "运行测试..."
+                sh '''
+                    echo "执行测试命令..."
+                    # 这里添加你的测试命令
+                '''
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+                echo "部署中..."
+                sh '''
+                    echo "执行部署命令..."
+                    # 这里添加你的部署命令
+                '''
+            }
+        }
+    }
+    
+    post {
+        success {
+            echo "构建成功！✅"
+        }
+        failure {
+            echo "构建失败！❌"
+        }
+        always {
+            echo "清理工作..."
+        }
+    }
+}

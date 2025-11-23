@@ -1,0 +1,12 @@
+pre:
+  - pip install pyyaml
+codecheck:
+  secsolar: true
+  run: |
+    sh build.sh
+    cd /target/artifacts
+post:
+  - archive: /target/artifacts
+    notify: true
+  - rm: true
+    path: /target/artifacts
