@@ -6,7 +6,7 @@
 
 - **操作系统**: Ubuntu 20.04+ (本教程基于 Ubuntu 22.04)
 - **Java**: OpenJDK 11 或 17
-- **Tomcat**: 9.x 或 10.x
+- **Tomcat**: 10.x (推荐)
 - **内存**: 最少 2GB，推荐 4GB+
 - **磁盘**: 最少 10GB 可用空间
 
@@ -22,15 +22,15 @@ sudo apt upgrade -y
 ### 步骤 2：安装 Java
 
 ```bash
-# 安装 OpenJDK 17
-sudo apt install openjdk-17-jdk -y
+# 安装 OpenJDK 21
+sudo apt install openjdk-21-jdk -y
 
 # 验证安装
 java -version
-# 应该看到：openjdk version "17.x.x"
+# 应该看到：openjdk version "21.x.x"
 
 # 设置 JAVA_HOME
-echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' | sudo tee -a /etc/environment
+echo 'export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64' | sudo tee -a /etc/environment
 source /etc/environment
 
 # 验证
@@ -46,13 +46,16 @@ sudo useradd -m -U -d /opt/tomcat -s /bin/false tomcat
 
 ### 步骤 4：下载和安装 Tomcat
 
+> **注意**：建议使用 **Tomcat 10**。虽然旧版 Jenkins 基于 Java EE (javax.servlet)，但较新的 Jenkins 版本（如 2.479+）在 JDK 21 环境下与 Tomcat 10 (Jakarta EE) 配合良好。如果遇到 `NoClassDefFoundError: jakarta/servlet/...` 错误，请务必使用 Tomcat 10。
+
 ```bash
-# 下载 Tomcat 10 (检查最新版本: https://tomcat.apache.org/)
+# 下载 Tomcat 10 (检查最新版本: https://tomcat.apache.org/download-10.cgi)
 cd /tmp
-wget https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.28/bin/apache-tomcat-10.1.28.tar.gz
+# 使用 archive.apache.org 确保版本稳定
+wget https://archive.apache.org/dist/tomcat/tomcat-10/v10.1.33/bin/apache-tomcat-10.1.33.tar.gz
 
 # 解压到 /opt/tomcat
-sudo tar -xzf apache-tomcat-10.1.28.tar.gz -C /opt/tomcat --strip-components=1
+sudo tar -xzf apache-tomcat-10.1.33.tar.gz -C /opt/tomcat --strip-components=1
 
 # 设置权限
 sudo chown -R tomcat:tomcat /opt/tomcat/
@@ -80,7 +83,7 @@ Type=forking
 User=tomcat
 Group=tomcat
 
-Environment="JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64"
+Environment="JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"
 Environment="JAVA_OPTS=-Djava.security.egd=file:///dev/urandom -Djava.awt.headless=true"
 
 # Jenkins 需要更多内存
@@ -129,7 +132,8 @@ curl http://localhost:8080
 ```bash
 # 下载 Jenkins WAR 文件 (检查最新版本: https://www.jenkins.io/download/)
 cd /tmp
-wget https://get.jenkins.io/war-stable/latest/jenkins.war
+# 注意：get.jenkins.io 有时会重定向，如果 wget 失败，尝试使用 curl -L
+wget https://get.jenkins.io/war-stable/2.528.2/jenkins.war
 
 # 部署到 Tomcat
 sudo mkdir -p /opt/tomcat/webapps/jenkins
@@ -223,8 +227,8 @@ http://your-server-ip:8080/jenkins/
 
 **配置 JDK**:
 - 取消勾选 "Install automatically"
-- Name: `jdk-17`
-- JAVA_HOME: `/usr/lib/jvm/java-17-openjdk-amd64`
+- Name: `jdk-21`
+- JAVA_HOME: `/usr/lib/jvm/java-21-openjdk-amd64`
 
 **配置 Git** (如果需要):
 - Name: `Default`
